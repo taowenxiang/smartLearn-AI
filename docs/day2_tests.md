@@ -54,3 +54,22 @@ Observed UI behavior:
 ## Known limitation
 
 Uploaded pages live only in backend process memory. A backend restart clears them, so the PDF must be uploaded again before `/chat` can succeed.
+
+## Public demo extension
+
+The teacher approved replacing Railway with the owner's Linux server. Before public deployment, the merged Day 2 slice was extended without changing its core `/health → upload → chat → citations` contract:
+
+- OpenRouter OAuth PKCE is the primary visitor credential path; temporary manual BYOK is the fallback.
+- The owner key is no longer a backend environment variable.
+- Credentials remain in browser memory and are sent only as a Bearer header for `/chat`.
+- PDFs are capped at 10 MB, 30 pages, and 250,000 extracted characters.
+- Temporary sessions expire after 30 minutes and are bounded by count and total characters.
+- Upload/chat rate limits, AI concurrency, upstream timeouts, security headers, a non-root container, read-only filesystem, and container resource caps are enabled.
+- Deterministic evidence-page selection accepts only query-specific PDF pages, preventing adjacent or printed-page-number citations from being presented as verified evidence.
+
+Public-edition automated evidence:
+
+- Backend: 12 tests pass.
+- Frontend: lint and production build pass.
+- Desktop and 390 px browser checks: meaningful content, no error overlay, no console error, no horizontal overflow.
+- Homework acceptance: page 5, page 7, page 7, then no citation plus an insufficient-evidence response.
