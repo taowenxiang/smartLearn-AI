@@ -73,3 +73,24 @@ Public-edition automated evidence:
 - Frontend: lint and production build pass.
 - Desktop and 390 px browser checks: meaningful content, no error overlay, no console error, no horizontal overflow.
 - Homework acceptance: page 5, page 7, page 7, then no citation plus an insufficient-evidence response.
+
+## Public deployment acceptance
+
+The self-hosted API is exposed through its own Cloudflare Tunnel at
+`https://smartlearn-api.wenxiangtao.com`. The production frontend is built for
+`https://demo.wenxiangtao.com/smartlearn/`.
+
+Checks completed against the public hostname on 2026-08-02:
+
+| Check | Result |
+| --- | --- |
+| `GET /health` | `200`, service `smartlearn-api`, version `1.1.0` |
+| Anonymous `POST /chat` | `401` before any upstream AI request |
+| Production-origin CORS preflight | `200` for `https://demo.wenxiangtao.com` |
+| Upload repository `sample.pdf` | `200`, 11 pages, 32,613 characters |
+| Ask about optimizer and learning rate | Grounded answer with citation `[Page 7]` and `citations: [7]` |
+| Ask for unmentioned ImageNet accuracy | Insufficient-information answer and `citations: []` |
+
+The acceptance request used a visitor-supplied OpenRouter credential. The key
+was sent only in the request authorization header and was not configured on or
+persisted by the SmartLearn server.
