@@ -15,7 +15,7 @@ The server has no owner OpenRouter key. The frontend either completes OpenRouter
 
 ## Server preparation
 
-1. Clone this repository under `/opt/smartlearn/smartLearn-AI`.
+1. Clone this repository under `/home/mount/services/smartlearn`.
 2. Copy `deployment/smartlearn/.env.example` to `deployment/smartlearn/.env`.
 3. Create a dedicated remotely managed Cloudflare Tunnel.
 4. Store its token as a single line in `deployment/smartlearn/secrets/cloudflare-tunnel-token` with mode `0600`.
@@ -33,6 +33,15 @@ The server has no owner OpenRouter key. The frontend either completes OpenRouter
    ```
 
 The API is also available to the host only at `http://127.0.0.1:8100` for health checks and rollback diagnosis. Do not expose the container port, PDF state, or an owner API key publicly.
+
+## Frontend publishing
+
+The public frontend is built from `smartlearn-frontend` by the `demo-router`
+Vercel project. That repository pins this repository as a public Git submodule,
+sets `VITE_APP_BASE_PATH=/smartlearn/` and
+`VITE_API_URL=https://smartlearn-api.wenxiangtao.com`, then publishes the build
+at `https://demo.wenxiangtao.com/smartlearn/`. This keeps the demo route on the
+existing portfolio domain without placing any secret in Vercel.
 
 ## Verification and rollback
 
