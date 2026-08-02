@@ -17,9 +17,9 @@ The server has no owner OpenRouter key. The frontend either completes OpenRouter
 
 1. Clone this repository under `/home/mount/services/smartlearn`.
 2. Copy `deployment/smartlearn/.env.example` to `deployment/smartlearn/.env`.
-3. Create a dedicated remotely managed Cloudflare Tunnel.
-4. Store its token as a single line in `deployment/smartlearn/secrets/cloudflare-tunnel-token` with mode `0600`.
-5. Configure the tunnel public hostname as:
+3. Create a dedicated locally managed Cloudflare Tunnel and route the DNS hostname.
+4. Store its tunnel-scoped credentials JSON at `deployment/smartlearn/secrets/cloudflare-tunnel-credentials.json` with mode `0600`. Do not copy the account-wide origin certificate to the server.
+5. Keep `deployment/smartlearn/cloudflared.yml` aligned with the tunnel ID and public hostname:
 
    ```text
    smartlearn-api.wenxiangtao.com -> http://smartlearn-api:8000

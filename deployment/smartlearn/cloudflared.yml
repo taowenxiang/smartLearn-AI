@@ -1,0 +1,7 @@
+tunnel: 13227640-123b-49cf-a697-4c1d087d9950
+credentials-file: /run/secrets/cloudflare_tunnel_credentials
+
+ingress:
+  - hostname: smartlearn-api.wenxiangtao.com
+    service: http://smartlearn-api:8000
+  - service: http_status:404

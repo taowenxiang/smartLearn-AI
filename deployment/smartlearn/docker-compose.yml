@@ -29,11 +29,13 @@ services:
       - --no-autoupdate
       - --protocol
       - http2
+      - --config
+      - /etc/cloudflared/config.yml
       - run
-      - --token-file
-      - /run/secrets/cloudflare_tunnel_token
     secrets:
-      - cloudflare_tunnel_token
+      - cloudflare_tunnel_credentials
+    volumes:
+      - ./cloudflared.yml:/etc/cloudflared/config.yml:ro
     depends_on:
       smartlearn-api:
         condition: service_healthy
@@ -46,5 +48,5 @@ services:
     cpus: 0.5
 
 secrets:
-  cloudflare_tunnel_token:
-    file: ./secrets/cloudflare-tunnel-token
+  cloudflare_tunnel_credentials:
+    file: ./secrets/cloudflare-tunnel-credentials.json
