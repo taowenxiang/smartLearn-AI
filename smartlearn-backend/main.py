@@ -97,7 +97,7 @@ def chat(request: ChatRequest) -> dict:
     citations = sorted(
         {
             page_number
-            for match in re.finditer(r"\[Page (\d+)\]", answer)
+            for match in re.finditer(r"\[Page\s+(\d+)\]", answer)
             if (page_number := int(match.group(1))) in valid_pages
         }
     )
