@@ -1,6 +1,12 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { askQuestion, uploadPDF } from "./api.js"
+import {
+  consumeOpenRouterCallback,
+  startOpenRouterOAuth,
+} from "./openrouter.js"
+
+const MAX_FILE_BYTES = 10 * 1024 * 1024
 
 function readableError(requestError, fallback) {
   if (requestError instanceof TypeError) {
@@ -10,6 +16,10 @@ function readableError(requestError, fallback) {
 }
 
 export default function App() {
+  const [chatId] = useState(() => crypto.randomUUID())
+  const [apiKey, setApiKey] = useState("")
+  const [credentialMode, setCredentialMode] = useState("oauth")
+  const [connectionStatus, setConnectionStatus] = useState("idle")
   const [file, setFile] = useState(null)
   const [upload, setUpload] = useState(null)
   const [message, setMessage] = useState("")
@@ -17,10 +27,44 @@ export default function App() {
   const [status, setStatus] = useState("idle")
   const [error, setError] = useState("")
 
-  const isBusy = status !== "idle"
+  const isBusy = status !== "idle" || connectionStatus === "connecting"
+  const isConnected = apiKey.length >= 20
+
+  useEffect(() => {
+    let active = true
+
+    async function finishOpenRouterSignIn() {
+      try {
+        setConnectionStatus("connecting")
+        const key = await consumeOpenRouterCallback()
+        if (!active) return
+        if (key) {
+          setApiKey(key)
+          setCredentialMode("oauth")
+        }
+        setConnectionStatus("idle")
+      } catch (requestError) {
+        if (!active) return
+        setConnectionStatus("idle")
+        setError(readableError(requestError, "OpenRouter sign-in failed."))
+      }
+    }
+
+    finishOpenRouterSignIn()
+    return () => {
+      active = false
+    }
+  }, [])
 
   function handleFileChange(event) {
-    setFile(event.target.files?.[0] ?? null)
+    const nextFile = event.target.files?.[0] ?? null
+    if (nextFile && nextFile.size > MAX_FILE_BYTES) {
+      event.target.value = ""
+      setFile(null)
+      setError("Choose a PDF smaller than 10 MB.")
+      return
+    }
+    setFile(nextFile)
     setUpload(null)
     setAnswer(null)
     setError("")
@@ -32,12 +76,16 @@ export default function App() {
       setError("Choose a PDF before uploading.")
       return
     }
+    if (!isConnected) {
+      setError("Connect OpenRouter before uploading a document.")
+      return
+    }
 
     try {
       setStatus("uploading")
       setError("")
       setAnswer(null)
-      setUpload(await uploadPDF(file))
+      setUpload(await uploadPDF(file, chatId))
     } catch (requestError) {
       setUpload(null)
       setError(
@@ -67,7 +115,7 @@ export default function App() {
     try {
       setStatus("asking")
       setError("")
-      setAnswer(await askQuestion(trimmedMessage))
+      setAnswer(await askQuestion(trimmedMessage, chatId, apiKey))
     } catch (requestError) {
       setError(
         readableError(
@@ -80,6 +128,15 @@ export default function App() {
     }
   }
 
+  function disconnectOpenRouter() {
+    setApiKey("")
+    setFile(null)
+    setUpload(null)
+    setAnswer(null)
+    setMessage("")
+    setError("")
+  }
+
   return (
     <main>
       <header className="hero">
@@ -89,7 +146,8 @@ export default function App() {
         <div>
           <h1>SmartLearn Lite</h1>
           <p>
-            Upload one course PDF and ask questions grounded in its pages.
+            Ask grounded questions about one PDF, using your own OpenRouter
+            account.
           </p>
         </div>
       </header>
@@ -101,8 +159,80 @@ export default function App() {
               1
             </span>
             <div>
+              <h2>Connect your model access</h2>
+              <p>Your key stays in this browser tab and is never stored.</p>
+            </div>
+          </div>
+
+          {isConnected ? (
+            <div className="connection-summary" role="status">
+              <div>
+                <strong>OpenRouter connected</strong>
+                <span>
+                  {credentialMode === "oauth"
+                    ? "Authorized with PKCE"
+                    : "Using a temporary API key"}
+                </span>
+              </div>
+              <button
+                className="button-secondary"
+                type="button"
+                onClick={disconnectOpenRouter}
+                disabled={isBusy}
+              >
+                Disconnect
+              </button>
+            </div>
+          ) : (
+            <div className="credential-panel">
+              <button
+                type="button"
+                onClick={startOpenRouterOAuth}
+                disabled={isBusy}
+              >
+                {connectionStatus === "connecting"
+                  ? "Connecting…"
+                  : "Connect OpenRouter"}
+              </button>
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => setCredentialMode("manual")}
+                disabled={isBusy}
+              >
+                Use an API key instead
+              </button>
+              {credentialMode === "manual" && (
+                <div className="manual-key">
+                  <label htmlFor="openrouter-key">OpenRouter API key</label>
+                  <input
+                    id="openrouter-key"
+                    type="password"
+                    value={apiKey}
+                    onChange={(event) => setApiKey(event.target.value.trim())}
+                    placeholder="sk-or-v1-…"
+                    autoComplete="off"
+                    spellCheck="false"
+                  />
+                  <p>
+                    The value is kept only in React memory and disappears when
+                    this tab reloads. Use a limited key from your OpenRouter
+                    account.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="step">
+          <div className="step-heading">
+            <span className="step-number" aria-hidden="true">
+              2
+            </span>
+            <div>
               <h2>Choose a document</h2>
-              <p>Text-based PDF, up to 30 pages.</p>
+              <p>Selectable-text PDF, up to 30 pages and 10 MB.</p>
             </div>
           </div>
 
@@ -113,9 +243,12 @@ export default function App() {
               type="file"
               accept="application/pdf,.pdf"
               onChange={handleFileChange}
-              disabled={isBusy}
+              disabled={isBusy || !isConnected}
             />
-            <button type="submit" disabled={!file || isBusy}>
+            <button
+              type="submit"
+              disabled={!file || isBusy || !isConnected}
+            >
               {status === "uploading" ? "Uploading…" : "Upload PDF"}
             </button>
           </form>
@@ -143,7 +276,7 @@ export default function App() {
         <div className="step">
           <div className="step-heading">
             <span className="step-number" aria-hidden="true">
-              2
+              3
             </span>
             <div>
               <h2>Ask from the PDF</h2>
@@ -206,8 +339,8 @@ export default function App() {
       )}
 
       <footer>
-        Documents stay in temporary memory. Re-upload after the backend
-        restarts.
+        Privacy: keys are never persisted by this site. Extracted PDF text is
+        held in server memory for up to 30 minutes and is cleared on restart.
       </footer>
     </main>
   )

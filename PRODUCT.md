@@ -6,7 +6,7 @@ product
 
 ## Users
 
-Students learning full-stack AI application development. They use the interface during a guided workshop to upload a selectable-text course PDF, ask grounded questions, and inspect page citations while learning how React, browser requests, FastAPI, PDF parsing, and an LLM service connect.
+Students learning full-stack AI application development, plus research supervisors, recruiters, and technical peers reviewing the finished portfolio demo. Visitors upload a selectable-text course PDF, connect their own OpenRouter access, ask grounded questions, and inspect page citations while seeing how React, browser requests, FastAPI, PDF parsing, and an LLM service connect.
 
 ## Product Purpose
 
@@ -27,6 +27,7 @@ Avoid generic AI-chat spectacle, dark terminal styling, decorative dashboards, m
 3. Keep evidence close: page citations belong beside the answer they support.
 4. Teach through state: disabled, loading, success, and error conditions should make the application's rules observable.
 5. Preserve focus: every control and sentence should support the upload-and-ask task.
+6. Do not externalize owner cost: public visitors supply temporary model access, and the service stores neither credentials nor documents permanently.
 
 ## Accessibility & Inclusion
 

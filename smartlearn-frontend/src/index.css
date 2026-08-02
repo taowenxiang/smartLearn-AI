@@ -38,13 +38,15 @@ textarea {
 
 button,
 input[type="file"],
+input[type="password"],
 textarea {
   border-radius: 10px;
 }
 
 button,
 textarea,
-input[type="file"] {
+input[type="file"],
+input[type="password"] {
   transition:
     border-color 180ms ease-out,
     background-color 180ms ease-out,
@@ -174,6 +176,7 @@ label {
 }
 
 input[type="file"],
+input[type="password"],
 textarea {
   width: 100%;
   border: 1px solid var(--border);
@@ -183,6 +186,11 @@ textarea {
 
 input[type="file"] {
   padding: 0.55rem;
+}
+
+input[type="password"] {
+  min-height: 2.75rem;
+  padding: 0.7rem 0.85rem;
 }
 
 input[type="file"]::file-selector-button {
@@ -231,6 +239,78 @@ button:disabled {
   color: oklch(0.48 0.012 160);
   background: oklch(0.91 0.008 160);
   cursor: not-allowed;
+}
+
+.credential-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.text-button {
+  min-height: auto;
+  padding: 0.35rem 0;
+  color: var(--primary-hover);
+  background: transparent;
+  font-size: 0.9rem;
+}
+
+.text-button:hover:not(:disabled),
+.text-button:active:not(:disabled) {
+  color: var(--ink);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.manual-key {
+  display: grid;
+  flex-basis: 100%;
+  gap: 0.55rem;
+  max-width: 34rem;
+  padding-top: 0.5rem;
+}
+
+.manual-key p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.connection-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid oklch(0.78 0.065 160);
+  border-radius: 10px;
+  background: var(--primary-soft);
+}
+
+.connection-summary strong,
+.connection-summary span {
+  display: block;
+}
+
+.connection-summary span {
+  margin-top: 0.2rem;
+  color: var(--primary-hover);
+  font-size: 0.84rem;
+}
+
+.button-secondary {
+  flex: 0 0 auto;
+  border: 1px solid var(--primary);
+  color: var(--primary-hover);
+  background: var(--background);
+}
+
+.button-secondary:hover:not(:disabled) {
+  color: var(--background);
+  background: var(--primary-hover);
 }
 
 .upload-summary {
@@ -369,6 +449,7 @@ footer {
   }
 
   .upload-summary,
+  .connection-summary,
   .answer-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -386,12 +467,17 @@ footer {
   button {
     width: 100%;
   }
+
+  .text-button {
+    width: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   button,
   textarea,
-  input[type="file"] {
+  input[type="file"],
+  input[type="password"] {
     transition: none;
   }
 }
