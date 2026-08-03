@@ -6,11 +6,19 @@ SmartLearn Lite is a focused learning instrument, not a general AI chat product.
 
 ## Visual System
 
-- Warm white canvas with restrained green and blue status colors.
+- SmartLearn shares the portfolio's "Open Lab Archive" language: a pale-blue research field, solid white work surfaces, crisp blue boundaries, and evidence close to every claim.
+- Research Blue (`#2563EB`) is reserved for primary actions, active steps, links, and focus. Signal Cyan is reserved for live, connected, uploaded, and citation states.
 - Flat bordered surfaces; shadows and decorative gradients are avoided.
-- Inter/system typography with compact headings and readable 58–70 character text lines.
+- Space Grotesk carries the reading interface. JetBrains Mono is limited to stack metadata, step markers, and evidence labels.
+- Corners follow the portfolio scale: 8px controls, 12px working surfaces, and 16px only for broad page-level groupings.
 - Controls use visible labels, strong focus rings, and text-plus-color status treatment.
 - Motion is limited to native state changes and disabled under reduced-motion preference.
+
+## Portfolio Continuity
+
+- A compact archive bar links back to the portfolio and identifies the deployed stack without adding application navigation.
+- The 70rem content width, 60px blueprint grid, typography, color tokens, and control vocabulary match the portfolio's featured SmartLearn evidence block.
+- The workflow remains a focused product surface rather than adopting the portfolio's decorative hero motion or marketing layout.
 
 ## Interaction Rules
 
