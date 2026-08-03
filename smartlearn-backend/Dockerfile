@@ -21,6 +21,7 @@ RUN pip install --no-cache-dir \
 # The runtime filesystem is read-only. Bake the small embedding model into the
 # image so the first public upload never needs network access or a writable home.
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('${RAG_MODEL_NAME}').save('${RAG_MODEL_PATH}')"
+RUN chmod -R a+rX "${RAG_MODEL_PATH}"
 
 RUN addgroup --system app && adduser --system --ingroup app app
 
