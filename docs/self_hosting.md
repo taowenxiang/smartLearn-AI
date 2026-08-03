@@ -32,6 +32,12 @@ The server has no owner OpenRouter key. The frontend either completes OpenRouter
      -f deployment/smartlearn/docker-compose.yml up -d --build
    ```
 
+   If the host reaches package/model registries through an SSH-forwarded local
+   proxy, set `BUILD_HTTPS_PROXY` and `BUILD_HTTP_PROXY` for the build command.
+   These are build-only arguments and are not added to the running API
+   container. The Compose build uses the host network so a loopback proxy can
+   be reached during dependency and model download.
+
 The API is also available to the host only at `http://127.0.0.1:8100` for health checks and rollback diagnosis. Do not expose the container port, PDF state, or an owner API key publicly.
 
 ## Frontend publishing

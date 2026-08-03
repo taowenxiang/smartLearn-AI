@@ -2,6 +2,10 @@ services:
   smartlearn-api:
     build:
       context: ../../smartlearn-backend
+      network: host
+      args:
+        HTTPS_PROXY: "${BUILD_HTTPS_PROXY:-}"
+        HTTP_PROXY: "${BUILD_HTTP_PROXY:-}"
     restart: unless-stopped
     env_file:
       - path: .env
