@@ -138,17 +138,32 @@ export default function App() {
   }
 
   return (
-    <main>
+    <main className="app-shell">
+      <div className="page-rule" aria-hidden="true" />
+
+      <nav className="archive-nav" aria-label="Portfolio navigation">
+        <a href="https://www.wenxiangtao.com/#projects">
+          <span aria-hidden="true">←</span>
+          Back to portfolio
+        </a>
+        <span>React · FastAPI · OpenRouter</span>
+      </nav>
+
       <header className="hero">
         <div className="brand-mark" aria-hidden="true">
           SL
         </div>
-        <div>
+        <div className="hero-copy">
           <h1>SmartLearn Lite</h1>
           <p>
             Ask grounded questions about one PDF, using your own OpenRouter
             account.
           </p>
+          <ul className="hero-meta" aria-label="Demo characteristics">
+            <li>Page-aware answers</li>
+            <li>Temporary session</li>
+            <li>Bring your own key</li>
+          </ul>
         </div>
       </header>
 
@@ -164,65 +179,67 @@ export default function App() {
             </div>
           </div>
 
-          {isConnected ? (
-            <div className="connection-summary" role="status">
-              <div>
-                <strong>OpenRouter connected</strong>
-                <span>
-                  {credentialMode === "oauth"
-                    ? "Authorized with PKCE"
-                    : "Using a temporary API key"}
-                </span>
-              </div>
-              <button
-                className="button-secondary"
-                type="button"
-                onClick={disconnectOpenRouter}
-                disabled={isBusy}
-              >
-                Disconnect
-              </button>
-            </div>
-          ) : (
-            <div className="credential-panel">
-              <button
-                type="button"
-                onClick={startOpenRouterOAuth}
-                disabled={isBusy}
-              >
-                {connectionStatus === "connecting"
-                  ? "Connecting…"
-                  : "Connect OpenRouter"}
-              </button>
-              <button
-                className="text-button"
-                type="button"
-                onClick={() => setCredentialMode("manual")}
-                disabled={isBusy}
-              >
-                Use an API key instead
-              </button>
-              {credentialMode === "manual" && (
-                <div className="manual-key">
-                  <label htmlFor="openrouter-key">OpenRouter API key</label>
-                  <input
-                    id="openrouter-key"
-                    type="password"
-                    value={apiKey}
-                    onChange={(event) => setApiKey(event.target.value.trim())}
-                    placeholder="sk-or-v1-…"
-                    autoComplete="off"
-                    spellCheck="false"
-                  />
-                  <p>
-                    The value is kept only in React memory and disappears when
-                    this tab reloads. Use a limited key from your OpenRouter
-                    account.
-                  </p>
+          <div className="step-body">
+            {isConnected ? (
+              <div className="connection-summary" role="status">
+                <div>
+                  <strong>OpenRouter connected</strong>
+                  <span>
+                    {credentialMode === "oauth"
+                      ? "Authorized with PKCE"
+                      : "Using a temporary API key"}
+                  </span>
                 </div>
-              )}
-            </div>
-          )}
+                <button
+                  className="button-secondary"
+                  type="button"
+                  onClick={disconnectOpenRouter}
+                  disabled={isBusy}
+                >
+                  Disconnect
+                </button>
+              </div>
+            ) : (
+              <div className="credential-panel">
+                <button
+                  type="button"
+                  onClick={startOpenRouterOAuth}
+                  disabled={isBusy}
+                >
+                  {connectionStatus === "connecting"
+                    ? "Connecting…"
+                    : "Connect OpenRouter"}
+                </button>
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => setCredentialMode("manual")}
+                  disabled={isBusy}
+                >
+                  Use an API key instead
+                </button>
+                {credentialMode === "manual" && (
+                  <div className="manual-key">
+                    <label htmlFor="openrouter-key">OpenRouter API key</label>
+                    <input
+                      id="openrouter-key"
+                      type="password"
+                      value={apiKey}
+                      onChange={(event) => setApiKey(event.target.value.trim())}
+                      placeholder="sk-or-v1-…"
+                      autoComplete="off"
+                      spellCheck="false"
+                    />
+                    <p>
+                      The value is kept only in React memory and disappears
+                      when this tab reloads. Use a limited key from your
+                      OpenRouter account.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="step">
@@ -236,41 +253,43 @@ export default function App() {
             </div>
           </div>
 
-          <form onSubmit={handleUpload} className="form-stack">
-            <label htmlFor="pdf-file">PDF file</label>
-            <input
-              id="pdf-file"
-              type="file"
-              accept="application/pdf,.pdf"
-              onChange={handleFileChange}
-              disabled={isBusy || !isConnected}
-            />
-            <button
-              type="submit"
-              disabled={!file || isBusy || !isConnected}
-            >
-              {status === "uploading" ? "Uploading…" : "Upload PDF"}
-            </button>
-          </form>
+          <div className="step-body">
+            <form onSubmit={handleUpload} className="form-stack">
+              <label htmlFor="pdf-file">PDF file</label>
+              <input
+                id="pdf-file"
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={handleFileChange}
+                disabled={isBusy || !isConnected}
+              />
+              <button
+                type="submit"
+                disabled={!file || isBusy || !isConnected}
+              >
+                {status === "uploading" ? "Uploading…" : "Upload PDF"}
+              </button>
+            </form>
 
-          {upload && (
-            <div className="upload-summary" role="status">
-              <div>
-                <strong>{upload.filename}</strong>
-                <span>Ready for questions</span>
+            {upload && (
+              <div className="upload-summary" role="status">
+                <div>
+                  <strong>{upload.filename}</strong>
+                  <span>Ready for questions</span>
+                </div>
+                <dl>
+                  <div>
+                    <dt>Pages</dt>
+                    <dd>{upload.pages}</dd>
+                  </div>
+                  <div>
+                    <dt>Characters</dt>
+                    <dd>{upload.characters.toLocaleString()}</dd>
+                  </div>
+                </dl>
               </div>
-              <dl>
-                <div>
-                  <dt>Pages</dt>
-                  <dd>{upload.pages}</dd>
-                </div>
-                <div>
-                  <dt>Characters</dt>
-                  <dd>{upload.characters.toLocaleString()}</dd>
-                </div>
-              </dl>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         <div className="step">
@@ -284,27 +303,29 @@ export default function App() {
             </div>
           </div>
 
-          <form onSubmit={handleAsk} className="form-stack">
-            <label htmlFor="message">Question</label>
-            <textarea
-              id="message"
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              placeholder="What is the main conclusion of the document?"
-              rows="4"
-              disabled={isBusy}
-            />
-            <button
-              type="submit"
-              disabled={!upload || !message.trim() || isBusy}
-            >
-              {status === "asking" ? "Asking…" : "Ask question"}
-            </button>
-          </form>
+          <div className="step-body">
+            <form onSubmit={handleAsk} className="form-stack">
+              <label htmlFor="message">Question</label>
+              <textarea
+                id="message"
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="What is the main conclusion of the document?"
+                rows="4"
+                disabled={isBusy}
+              />
+              <button
+                type="submit"
+                disabled={!upload || !message.trim() || isBusy}
+              >
+                {status === "asking" ? "Asking…" : "Ask question"}
+              </button>
+            </form>
 
-          {!upload && (
-            <p className="empty-note">Upload a PDF to unlock questions.</p>
-          )}
+            {!upload && (
+              <p className="empty-note">Upload a PDF to unlock questions.</p>
+            )}
+          </div>
         </div>
       </section>
 
@@ -325,7 +346,10 @@ export default function App() {
       {answer && (
         <section className="answer" aria-labelledby="answer-heading">
           <div className="answer-heading">
-            <h2 id="answer-heading">Answer</h2>
+            <div>
+              <span className="answer-label">Grounded response</span>
+              <h2 id="answer-heading">Answer</h2>
+            </div>
             {answer.citations.length > 0 && (
               <ul className="citations" aria-label="Cited pages">
                 {answer.citations.map((page) => (
@@ -338,9 +362,12 @@ export default function App() {
         </section>
       )}
 
-      <footer>
-        Privacy: keys are never persisted by this site. Extracted PDF text is
-        held in server memory for up to 30 minutes and is cleared on restart.
+      <footer className="privacy-note">
+        <strong>Privacy boundary</strong>
+        <span>
+          Keys are never persisted by this site. Extracted PDF text is held in
+          server memory for up to 30 minutes and is cleared on restart.
+        </span>
       </footer>
     </main>
   )
