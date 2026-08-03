@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
-import { askQuestion, uploadPDF } from "./api.js"
+import { uploadPDF } from "./api.js"
+import ChatPanel from "./ChatPanel.jsx"
+import PdfPreview from "./PdfPreview.jsx"
 import {
   consumeOpenRouterCallback,
   startOpenRouterOAuth,
@@ -22,10 +24,11 @@ export default function App() {
   const [connectionStatus, setConnectionStatus] = useState("idle")
   const [file, setFile] = useState(null)
   const [upload, setUpload] = useState(null)
-  const [message, setMessage] = useState("")
-  const [answer, setAnswer] = useState(null)
+  const [documentKey, setDocumentKey] = useState(0)
+  const [activePage, setActivePage] = useState(1)
   const [status, setStatus] = useState("idle")
   const [error, setError] = useState("")
+  const readerRef = useRef(null)
 
   const isBusy = status !== "idle" || connectionStatus === "connecting"
   const isConnected = apiKey.length >= 20
@@ -66,7 +69,7 @@ export default function App() {
     }
     setFile(nextFile)
     setUpload(null)
-    setAnswer(null)
+    setActivePage(1)
     setError("")
   }
 
@@ -84,8 +87,13 @@ export default function App() {
     try {
       setStatus("uploading")
       setError("")
-      setAnswer(null)
-      setUpload(await uploadPDF(file, chatId))
+      const result = await uploadPDF(file, chatId)
+      setUpload(result)
+      setActivePage(1)
+      setDocumentKey((current) => current + 1)
+      window.requestAnimationFrame(() => {
+        readerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+      })
     } catch (requestError) {
       setUpload(null)
       setError(
@@ -99,32 +107,12 @@ export default function App() {
     }
   }
 
-  async function handleAsk(event) {
-    event.preventDefault()
-    const trimmedMessage = message.trim()
-
-    if (!upload) {
-      setError("Upload a PDF before asking a question.")
-      return
-    }
-    if (!trimmedMessage) {
-      setError("Write a question before asking.")
-      return
-    }
-
-    try {
-      setStatus("asking")
-      setError("")
-      setAnswer(await askQuestion(trimmedMessage, chatId, apiKey))
-    } catch (requestError) {
-      setError(
-        readableError(
-          requestError,
-          "The question could not be answered. Check the backend and try again.",
-        ),
-      )
-    } finally {
-      setStatus("idle")
+  function showCitation(page) {
+    setActivePage(Math.min(upload?.pages || 1, Math.max(1, Number(page) || 1)))
+    if (window.matchMedia("(max-width: 58rem)").matches) {
+      window.requestAnimationFrame(() => {
+        readerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+      })
     }
   }
 
@@ -132,8 +120,7 @@ export default function App() {
     setApiKey("")
     setFile(null)
     setUpload(null)
-    setAnswer(null)
-    setMessage("")
+    setActivePage(1)
     setError("")
   }
 
@@ -146,7 +133,7 @@ export default function App() {
           <span aria-hidden="true">←</span>
           Back to project directory
         </a>
-        <span>React · FastAPI · OpenRouter</span>
+        <span>React · FastAPI · FAISS · OpenRouter</span>
       </nav>
 
       <header className="hero">
@@ -156,23 +143,22 @@ export default function App() {
         <div className="hero-copy">
           <h1>SmartLearn Lite</h1>
           <p>
-            Ask grounded questions about one PDF, using your own OpenRouter
-            account.
+            Read one PDF with retrieval-grounded answers, visible source pages,
+            and your own OpenRouter account.
           </p>
           <ul className="hero-meta" aria-label="Demo characteristics">
-            <li>Page-aware answers</li>
+            <li>Semantic retrieval</li>
+            <li>Clickable citations</li>
             <li>Temporary session</li>
             <li>Bring your own key</li>
           </ul>
         </div>
       </header>
 
-      <section className="workspace" aria-label="PDF question workspace">
+      <section className="workspace" aria-label="PDF setup">
         <div className="step">
           <div className="step-heading">
-            <span className="step-number" aria-hidden="true">
-              1
-            </span>
+            <span className="step-number" aria-hidden="true">1</span>
             <div>
               <h2>Connect your model access</h2>
               <p>Your key stays in this browser tab and is never stored.</p>
@@ -206,9 +192,7 @@ export default function App() {
                   onClick={startOpenRouterOAuth}
                   disabled={isBusy}
                 >
-                  {connectionStatus === "connecting"
-                    ? "Connecting…"
-                    : "Connect OpenRouter"}
+                  {connectionStatus === "connecting" ? "Connecting…" : "Connect OpenRouter"}
                 </button>
                 <button
                   className="text-button"
@@ -231,9 +215,8 @@ export default function App() {
                       spellCheck="false"
                     />
                     <p>
-                      The value is kept only in React memory and disappears
-                      when this tab reloads. Use a limited key from your
-                      OpenRouter account.
+                      The value is kept only in React memory and disappears when
+                      this tab reloads. Use a limited key from your OpenRouter account.
                     </p>
                   </div>
                 )}
@@ -244,9 +227,7 @@ export default function App() {
 
         <div className="step">
           <div className="step-heading">
-            <span className="step-number" aria-hidden="true">
-              2
-            </span>
+            <span className="step-number" aria-hidden="true">2</span>
             <div>
               <h2>Choose a document</h2>
               <p>Selectable-text PDF, up to 30 pages and 10 MB.</p>
@@ -263,11 +244,8 @@ export default function App() {
                 onChange={handleFileChange}
                 disabled={isBusy || !isConnected}
               />
-              <button
-                type="submit"
-                disabled={!file || isBusy || !isConnected}
-              >
-                {status === "uploading" ? "Uploading…" : "Upload PDF"}
+              <button type="submit" disabled={!file || isBusy || !isConnected}>
+                {status === "uploading" ? "Building index…" : "Upload and index PDF"}
               </button>
             </form>
 
@@ -275,7 +253,7 @@ export default function App() {
               <div className="upload-summary" role="status">
                 <div>
                   <strong>{upload.filename}</strong>
-                  <span>Ready for questions</span>
+                  <span>Indexed and ready for questions</span>
                 </div>
                 <dl>
                   <div>
@@ -291,82 +269,39 @@ export default function App() {
             )}
           </div>
         </div>
-
-        <div className="step">
-          <div className="step-heading">
-            <span className="step-number" aria-hidden="true">
-              3
-            </span>
-            <div>
-              <h2>Ask from the PDF</h2>
-              <p>Answers should cite the pages that support them.</p>
-            </div>
-          </div>
-
-          <div className="step-body">
-            <form onSubmit={handleAsk} className="form-stack">
-              <label htmlFor="message">Question</label>
-              <textarea
-                id="message"
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                placeholder="What is the main conclusion of the document?"
-                rows="4"
-                disabled={isBusy}
-              />
-              <button
-                type="submit"
-                disabled={!upload || !message.trim() || isBusy}
-              >
-                {status === "asking" ? "Asking…" : "Ask question"}
-              </button>
-            </form>
-
-            {!upload && (
-              <p className="empty-note">Upload a PDF to unlock questions.</p>
-            )}
-          </div>
-        </div>
       </section>
 
-      {status !== "idle" && (
+      {status === "uploading" && (
         <p className="active-status" role="status" aria-live="polite">
-          {status === "uploading"
-            ? "Uploading and reading the PDF…"
-            : "Finding an answer in the uploaded pages…"}
+          Reading the PDF, creating text chunks, and building its search index…
         </p>
       )}
 
-      {error && (
-        <p className="error-message" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <p className="error-message" role="alert">{error}</p>}
 
-      {answer && (
-        <section className="answer" aria-labelledby="answer-heading">
-          <div className="answer-heading">
-            <div>
-              <span className="answer-label">Grounded response</span>
-              <h2 id="answer-heading">Answer</h2>
-            </div>
-            {answer.citations.length > 0 && (
-              <ul className="citations" aria-label="Cited pages">
-                {answer.citations.map((page) => (
-                  <li key={page}>Page {page}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <p>{answer.answer}</p>
+      {upload && (
+        <section className="reading-room" ref={readerRef} aria-label="PDF reading room">
+          <PdfPreview
+            chatId={chatId}
+            filename={upload.filename}
+            page={activePage}
+            pageCount={upload.pages}
+          />
+          <ChatPanel
+            key={documentKey}
+            chatId={chatId}
+            apiKey={apiKey}
+            onCitation={showCitation}
+          />
         </section>
       )}
 
       <footer className="privacy-note">
         <strong>Privacy boundary</strong>
         <span>
-          Keys are never persisted by this site. Extracted PDF text is held in
-          server memory for up to 30 minutes and is cleared on restart.
+          Keys are never persisted by this site. The PDF, extracted text, search
+          index, and conversation are temporary and expire after 30 minutes or a
+          server restart.
         </span>
       </footer>
     </main>

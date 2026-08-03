@@ -1,6 +1,6 @@
 export const API = import.meta.env.VITE_API_URL || "http://localhost:8000"
 
-const UPLOAD_TIMEOUT_MS = 30_000
+const UPLOAD_TIMEOUT_MS = 150_000
 const CHAT_TIMEOUT_MS = 75_000
 
 async function readJSON(response) {
@@ -54,4 +54,9 @@ export async function askQuestion(message, chatId, apiKey) {
     CHAT_TIMEOUT_MS,
   )
   return readJSON(response)
+}
+
+export function getDocumentFileURL(chatId, page = 1) {
+  const fileURL = `${API}/documents/${encodeURIComponent(chatId)}/file`
+  return `${fileURL}#page=${Math.max(1, Number(page) || 1)}&view=FitH`
 }

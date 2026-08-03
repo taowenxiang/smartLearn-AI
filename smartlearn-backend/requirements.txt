@@ -4,3 +4,7 @@ python-multipart
 pypdf
 openai
 python-dotenv
+numpy>=1.26,<3
+pandas>=2.2,<3
+sentence-transformers==5.1.2
+faiss-cpu>=1.9,<2

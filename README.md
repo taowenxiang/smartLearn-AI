@@ -1,17 +1,19 @@
 # SmartLearn Lite
 
-SmartLearn Lite is a temporary, citation-aware PDF question-answering demo built during the Day 2 AI workshop lab. The public edition keeps the classroom request contract while making owner-funded model abuse impossible: every visitor connects their own OpenRouter account or supplies a temporary API key.
+SmartLearn Lite is a temporary, citation-aware PDF question-answering demo built during the AI workshop labs. Day 3 adds a local retrieval pipeline and side-by-side PDF reader while preserving the visitor-funded OpenRouter boundary: every visitor connects their own account or supplies a temporary API key.
 
 ## Architecture
 
 ```text
 React/Vite frontend
-  -> FastAPI /upload (temporary PDF text)
-  -> FastAPI /chat (visitor Bearer key)
-  -> OpenRouter
+  -> FastAPI /upload (temporary PDF + FAISS index)
+  -> sentence-transformers retrieval (local CPU)
+  -> FastAPI /chat (retrieved chunks + visitor Bearer key)
+  -> OpenRouter grounded answer
+  -> clickable citations in the PDF reader
 ```
 
-The frontend never persists a key. The backend never stores or logs one and has no owner OpenRouter credential. Extracted text lives in a bounded in-memory store for up to 30 minutes, so restart and re-upload behavior remains visible as required by Lab C.
+The frontend never persists a key. The backend never stores or logs one and has no owner OpenRouter credential. The uploaded PDF, extracted text, FAISS artifacts, and short chat history expire after 30 minutes and are removed on eviction or restart, so the Lab C re-upload behavior remains explicit.
 
 ## Local development
 
@@ -46,7 +48,7 @@ Local workshop evidence is recorded in `docs/day2_tests.md`. Self-hosting and ro
 ## Public safety boundaries
 
 - PDF: selectable text only, at most 30 pages, 10 MB, and 250,000 extracted characters.
-- Temporary state: 30-minute TTL, bounded sessions and total characters.
-- Traffic: per-IP upload/chat limits, four concurrent AI calls, and explicit timeouts.
+- Temporary state: 30-minute TTL with bounded sessions, text, and uploaded bytes.
+- Traffic: per-IP upload/chat limits, bounded indexing/AI concurrency, and explicit timeouts.
 - Container: non-root user, read-only filesystem, dropped capabilities, resource and process limits.
 - CORS: exact frontend origins; wildcard origins are not used.
