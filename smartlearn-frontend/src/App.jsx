@@ -142,9 +142,9 @@ export default function App() {
       <div className="page-rule" aria-hidden="true" />
 
       <nav className="archive-nav" aria-label="Portfolio navigation">
-        <a href="https://www.wenxiangtao.com/#projects">
+        <a href="https://demo.wenxiangtao.com/">
           <span aria-hidden="true">←</span>
-          Back to portfolio
+          Back to project directory
         </a>
         <span>React · FastAPI · OpenRouter</span>
       </nav>
