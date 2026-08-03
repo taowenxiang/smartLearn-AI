@@ -16,7 +16,7 @@ SmartLearn Lite is a focused learning instrument, not a general AI chat product.
 
 ## Portfolio Continuity
 
-- A compact archive bar links back to the portfolio and identifies the deployed stack without adding application navigation.
+- A compact archive bar links back to the shared project directory and identifies the deployed stack without adding application navigation.
 - The 70rem content width, 60px blueprint grid, typography, color tokens, and control vocabulary match the portfolio's featured SmartLearn evidence block.
 - The workflow remains a focused product surface rather than adopting the portfolio's decorative hero motion or marketing layout.
 
